@@ -7,9 +7,16 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## Unreleased
 
+## [3.8.0] - 2026-12-08
+
+### Changed
+
+- Bump the minimum supported Rust version to 1.82 ([#828](https://github.com/paritytech/parity-scale-codec/pull/828))
+
 ### Fixed
 
 - Derived `Encode`/`Decode` for enums no longer fails under `#![deny(trivial_numeric_casts)]` ([#740](https://github.com/paritytech/parity-scale-codec/issues/740))
+- Improve memory tracking while decoding ([#828](https://github.com/paritytech/parity-scale-codec/pull/828))
 
 ### [3.7.5] - 2025-05-20
 
