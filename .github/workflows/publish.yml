@@ -9,7 +9,7 @@ jobs:
   publish-crate:
     runs-on: ubuntu-latest
     environment: release
-    container: paritytech/ci-unified:bullseye-1.79.0
+    container: paritytech/ci-unified:bullseye-1.84.0
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
