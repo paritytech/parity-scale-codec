@@ -82,7 +82,8 @@ pub trait DecodeWithMemLimit: DecodeWithMemTracking {
 	/// Decode `Self` with the given maximum memory limit and advance `input` by the number of
 	/// bytes consumed.
 	///
-	/// If `mem_limit` is hit, an error is returned.
+	/// If the used memory reaches `mem_limit`, an error is returned. The limit is exclusive:
+	/// decoding a value that needs exactly `mem_limit` bytes fails.
 	fn decode_with_mem_limit<I: Input>(input: &mut I, mem_limit: usize) -> Result<Self, Error>;
 }
 

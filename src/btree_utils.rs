@@ -32,13 +32,15 @@ pub fn mem_size_of_btree<T>(len: u32) -> usize {
 	let leaf_node_size = size_of::<(usize, u16, u16, [T; CAPACITY])>();
 	// An `InternalNode` additionally has 2*B `usize` overhead.
 	let internal_node_size = leaf_node_size + size_of::<[usize; 2 * B]>();
-	// A node can contain between B - 1 and 2*B - 1 elements. We assume 2/3 occupancy.
-	let num_nodes = (len as usize).saturating_div((CAPACITY + MIN_LEN_AFTER_SPLIT) * 2 / 3);
-
-	// If the tree has only one node, it's a leaf node.
-	if num_nodes == 0 {
+	// If all elements fit into one node, the tree is a single leaf node.
+	if len as usize <= CAPACITY {
 		return leaf_node_size;
 	}
+	// A node can contain between B - 1 and 2*B - 1 elements. We assume 2/3 occupancy, round up
+	// and add the root node.
+	let num_nodes = (len as usize)
+		.div_ceil((CAPACITY + MIN_LEN_AFTER_SPLIT) * 2 / 3)
+		.saturating_add(1);
 	num_nodes.saturating_mul(internal_node_size)
 }
 

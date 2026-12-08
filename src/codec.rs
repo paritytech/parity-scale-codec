@@ -545,51 +545,13 @@ impl<T> WrapperTypeDecode for Box<T> {
 		Self::Wrapped: Decode,
 	{
 		input.descend_ref()?;
-
-		// Placement new is not yet stable, but we can just manually allocate a chunk of memory
-		// and convert it to a `Box` ourselves.
-		//
-		// The explicit types here are written out for clarity.
-		//
-		// TODO: Use `Box::new_uninit` once that's stable.
-		let layout = core::alloc::Layout::new::<MaybeUninit<T>>();
-
-		input.on_before_alloc_mem(layout.size())?;
-		let ptr: *mut MaybeUninit<T> = if layout.size() == 0 {
-			core::ptr::NonNull::dangling().as_ptr()
-		} else {
-			// SAFETY: Layout has a non-zero size so calling this is safe.
-			let ptr: *mut u8 = unsafe { crate::alloc::alloc::alloc(layout) };
-
-			if ptr.is_null() {
-				crate::alloc::alloc::handle_alloc_error(layout);
-			}
-
-			ptr.cast()
-		};
-
-		// SAFETY: Constructing a `Box` from a piece of memory allocated with `std::alloc::alloc`
-		//         is explicitly allowed as long as it was allocated with the global allocator
-		//         and the memory layout matches.
-		//
-		//         Constructing a `Box` from `NonNull::dangling` is also always safe as long
-		//         as the underlying type is zero-sized.
-		let mut boxed: Box<MaybeUninit<T>> = unsafe { Box::from_raw(ptr) };
-
+		input.on_before_alloc_mem(mem::size_of::<T>())?;
+		let mut boxed = Box::<T>::new_uninit();
 		T::decode_into(input, &mut boxed)?;
-
-		// Decoding succeeded, so let's get rid of `MaybeUninit`.
-		//
-		// TODO: Use `Box::assume_init` once that's stable.
-		let ptr: *mut MaybeUninit<T> = Box::into_raw(boxed);
-		let ptr: *mut T = ptr.cast();
-
-		// SAFETY: `MaybeUninit` doesn't affect the memory layout, so casting the pointer back
-		//         into a `Box` is safe.
-		let boxed: Box<T> = unsafe { Box::from_raw(ptr) };
-
 		input.ascend_ref();
-		Ok(boxed)
+
+		// SAFETY: `decode_into` succeeded, so the value is initialized.
+		Ok(unsafe { boxed.assume_init() })
 	}
 }
 
@@ -602,12 +564,22 @@ impl<T> WrapperTypeDecode for Rc<T> {
 	where
 		Self::Wrapped: Decode,
 	{
-		// TODO: This is inefficient; use `Rc::new_uninit` once that's stable.
-		Box::<T>::decode(input).map(|output| output.into())
+		input.descend_ref()?;
+		// The allocation holds the strong and weak counters plus the value.
+		input.on_before_alloc_mem(mem::size_of::<(usize, usize, T)>())?;
+		let mut rc = Rc::<T>::new_uninit();
+		T::decode_into(
+			input,
+			Rc::get_mut(&mut rc).expect("A freshly created `Rc` is unique; qed"),
+		)?;
+		input.ascend_ref();
+
+		// SAFETY: `decode_into` succeeded, so the value is initialized.
+		Ok(unsafe { rc.assume_init() })
 	}
 }
 
-// `Rc<T>` uses `Box::<T>::decode()` internally, so it supports `DecodeWithMemTracking`.
+// `Rc<T>` reports its allocation, so it supports `DecodeWithMemTracking`.
 impl<T: DecodeWithMemTracking> DecodeWithMemTracking for Rc<T> {}
 
 #[cfg(target_has_atomic = "ptr")]
@@ -618,12 +590,22 @@ impl<T> WrapperTypeDecode for Arc<T> {
 	where
 		Self::Wrapped: Decode,
 	{
-		// TODO: This is inefficient; use `Arc::new_uninit` once that's stable.
-		Box::<T>::decode(input).map(|output| output.into())
+		input.descend_ref()?;
+		// The allocation holds the strong and weak counters plus the value.
+		input.on_before_alloc_mem(mem::size_of::<(usize, usize, T)>())?;
+		let mut arc = Arc::<T>::new_uninit();
+		T::decode_into(
+			input,
+			Arc::get_mut(&mut arc).expect("A freshly created `Arc` is unique; qed"),
+		)?;
+		input.ascend_ref();
+
+		// SAFETY: `decode_into` succeeded, so the value is initialized.
+		Ok(unsafe { arc.assume_init() })
 	}
 }
 
-// `Arc<T>` uses `Box::<T>::decode()` internally, so it supports `DecodeWithMemTracking`.
+// `Arc<T>` reports its allocation, so it supports `DecodeWithMemTracking`.
 #[cfg(target_has_atomic = "ptr")]
 impl<T: DecodeWithMemTracking> DecodeWithMemTracking for Arc<T> {}
 

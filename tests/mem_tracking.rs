@@ -81,9 +81,9 @@ fn decode_simple_objects_works() {
 	#[cfg(target_has_atomic = "ptr")]
 	{
 		use parity_scale_codec::alloc::sync::Arc;
-		assert!(decode_object(Arc::new(ARRAY), usize::MAX, 1000).is_ok());
+		assert!(decode_object(Arc::new(ARRAY), usize::MAX, 1016).is_ok());
 	}
-	assert!(decode_object(Rc::new(ARRAY), usize::MAX, 1000).is_ok());
+	assert!(decode_object(Rc::new(ARRAY), usize::MAX, 1016).is_ok());
 	// Simple collections
 	assert!(decode_object(vec![ARRAY; 3], usize::MAX, 3000).is_ok());
 	assert!(decode_object(VecDeque::from(vec![ARRAY; 5]), usize::MAX, 5000).is_ok());
@@ -102,13 +102,16 @@ fn decode_simple_objects_works() {
 	)
 	.is_ok());
 	assert!(decode_object(BTreeSet::<u8>::from([1, 2, 3, 4, 5]), usize::MAX, 24).is_ok());
+	// Two leaf nodes and one internal node.
+	assert!(decode_object((0..15u32).map(|i| (i, i)).collect::<BTreeMap<_, _>>(), usize::MAX, 600)
+		.is_ok());
 	assert!(decode_object(LinkedList::<u8>::from([1, 2, 3, 4, 5]), usize::MAX, 120).is_ok());
 }
 
 #[test]
 fn decode_complex_objects_works() {
 	assert!(decode_object(vec![vec![vec![vec![vec![1u8]]]]], usize::MAX, 97).is_ok());
-	assert!(decode_object(Box::new(Rc::new(vec![String::from("test")])), usize::MAX, 60).is_ok());
+	assert!(decode_object(Box::new(Rc::new(vec![String::from("test")])), usize::MAX, 76).is_ok());
 }
 
 #[test]
