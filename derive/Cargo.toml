@@ -12,7 +12,7 @@ rust-version.workspace = true
 proc-macro = true
 
 [dependencies]
-syn = { version = "2", features = ["full", "visit"] }
+syn = { version = "3", features = ["full", "visit"] }
 quote = "1.0.45"
 proc-macro2 = "1.0.106"
 proc-macro-crate = "3.5.0"
