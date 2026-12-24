@@ -9,6 +9,7 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ### Fixed
 
+- Derived `DecodeWithMemTracking` no longer emits `clippy::multiple_bound_locations` for types with inline generic bounds ([#705](https://github.com/paritytech/parity-scale-codec/issues/705))
 - Derived `Encode`/`Decode` for enums no longer fails under `#![deny(trivial_numeric_casts)]` ([#740](https://github.com/paritytech/parity-scale-codec/issues/740))
 
 ### [3.7.5] - 2025-05-20
