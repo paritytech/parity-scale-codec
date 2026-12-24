@@ -285,6 +285,7 @@ pub fn decode_with_mem_tracking_derive(input: proc_macro::TokenStream) -> proc_m
 	let decode_with_mem_tracking_checks =
 		decode::quote_decode_with_mem_tracking_checks(&input.data, &crate_path);
 	let impl_block = quote! {
+		#[allow(clippy::multiple_bound_locations)]
 		fn check_struct #impl_generics() #where_clause {
 			#decode_with_mem_tracking_checks
 		}

@@ -32,3 +32,6 @@ pub enum UnitVariants {
 	One,
 	Two,
 }
+
+#[derive(Decode, DecodeWithMemTracking, Encode)]
+pub struct InnerBound<Balance: parity_scale_codec::Decode>(Balance);
