@@ -58,6 +58,7 @@ pub fn quote(
 				);
 
 				quote_spanned! { v.span() =>
+					#[allow(clippy::as_conversions)]
 					#[allow(clippy::unnecessary_cast)]
 					#[allow(clippy::cast_possible_truncation)]
 					#[allow(trivial_numeric_casts)]

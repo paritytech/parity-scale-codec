@@ -17,6 +17,7 @@
 //! doesn't spew out warnings/errors in users' code.
 
 #![deny(trivial_numeric_casts)]
+#![deny(clippy::as_conversions)]
 
 use parity_scale_codec_derive::{Decode, DecodeWithMemTracking, Encode};
 
@@ -31,4 +32,10 @@ pub enum CLike {
 pub enum UnitVariants {
 	One,
 	Two,
+}
+
+#[derive(Decode, DecodeWithMemTracking, Encode)]
+pub enum FieldsVariants {
+	Named { field: u8 },
+	Unnamed(u8),
 }
