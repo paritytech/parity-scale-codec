@@ -18,6 +18,7 @@
 
 #![deny(trivial_numeric_casts)]
 #![deny(clippy::as_conversions)]
+#![deny(clippy::cast_possible_truncation)]
 
 use parity_scale_codec_derive::{Decode, DecodeWithMemTracking, Encode};
 

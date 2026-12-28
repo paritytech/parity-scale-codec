@@ -10,7 +10,7 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ### Fixed
 
 - Derived `Encode`/`Decode` for enums no longer fails under `#![deny(trivial_numeric_casts)]` ([#740](https://github.com/paritytech/parity-scale-codec/issues/740))
-- Derived `Encode`/`Decode` for enums no longer triggers `clippy::as_conversions`
+- Derived `Encode`/`Decode` for enums no longer triggers `clippy::as_conversions` and `clippy::cast_possible_truncation`
 
 ### [3.7.5] - 2025-05-20
 
