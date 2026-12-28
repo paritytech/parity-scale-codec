@@ -62,6 +62,7 @@ pub fn const_eval_check_variant_indexes(
 	quote! {
 		#[automatically_derived]
 		const _: () = {
+			#[allow(clippy::as_conversions)]
 			#[allow(clippy::unnecessary_cast)]
 			#[allow(clippy::cast_possible_truncation)]
 			#[allow(trivial_numeric_casts)]
